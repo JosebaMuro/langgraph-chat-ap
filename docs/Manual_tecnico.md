@@ -155,14 +155,14 @@ pnpm tauri android build --apk --target aarch64 --target armv7 --target x86_64
 | `desktop (linux)` | ubuntu-22.04 | Dependencias → PyInstaller → prueba de humo (`/ok` y `/runs/wait` en modo demo) → `tauri build` → `.run` | AppImage, deb, run |
 | `desktop (windows)` | windows-latest | PyInstaller → prueba de humo → `tauri build` | EXE (NSIS) y MSI |
 | `android` | ubuntu-22.04 | NDK → `tauri android init` → parche → keystore → `tauri android build` | APK universal |
-| `release` | ubuntu-latest | Solo con etiqueta `v*`: junta los artefactos, crea `SHA256SUMS.txt` y publica la *Release* | — |
+| `release` | ubuntu-latest | Solo con etiqueta `v*` o *push* a la rama `release`: junta los artefactos, crea `SHA256SUMS.txt` y publica la *Release* | — |
 
 Se compila en ubuntu-22.04 para que el AppImage funcione en distribuciones con glibc 2.35 o anterior.
 
 **Publicar una versión nueva:**
 
 1. Sube la versión en `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` y `server/lgchat/__init__.py`, y actualiza los nombres de archivo en `build.yml`.
-2. Ejecuta `git tag v1.0.1 && git push origin v1.0.1`.
+2. Publica con `git push origin main:release` (crea la etiqueta `v<versión de package.json>`), subiendo una etiqueta (`git tag v1.0.1 && git push origin v1.0.1`) o creando la *Release* `v1.0.1` desde la web de GitHub.
 3. Los paquetes aparecen en *Releases* en unos 30 minutos.
 
 ## 5.1 Firma del APK

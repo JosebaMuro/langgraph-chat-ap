@@ -2,7 +2,7 @@ name: Compilar paquetes
 
 on:
   push:
-    branches: [main]
+    branches: [main, release]
     tags: ["v*"]
   workflow_dispatch:
 
@@ -169,10 +169,20 @@ jobs:
           path: dist-apk/*.apk
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Publica con una etiqueta v* o al hacer push a la rama "release"
+    # (en ese caso la etiqueta se crea con la versión de package.json).
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/release'
     needs: [desktop, android]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: package.json
+      - name: Versión
+        id: ver
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT";
+          else echo "tag=v$(jq -r .version package.json)" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -180,9 +190,15 @@ jobs:
       - name: Sumas SHA-256
         run: |
           cd dist
+          find . -mindepth 2 -type f -exec mv {} . \;
+          find . -mindepth 1 -type d -empty -delete
+          ls -la
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: LangGraph Chat ${{ steps.ver.outputs.tag }}
           files: dist/*
           generate_release_notes: true
