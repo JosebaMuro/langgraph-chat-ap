@@ -45,21 +45,33 @@ jobs:
       - name: Prueba de humo del servidor
         working-directory: server
         shell: bash
+        timeout-minutes: 8
         env:
           LGCHAT_PROVIDER: demo
           LGCHAT_PORT: "8765"
           LGCHAT_CONFIG_DIR: ${{ runner.temp }}/lgchat-cfg
         run: |
-          ./dist/lgchat-server/lgchat-server > "$RUNNER_TEMP/server.log" 2>&1 &
+          ./dist/lgchat-server/lgchat-server > "$RUNNER_TEMP/server.log" 2>&1 < /dev/null &
+          ok=0
           for i in $(seq 1 90); do
-            if curl -sf http://127.0.0.1:8765/ok; then echo; break; fi
+            if curl -sf -m 5 http://127.0.0.1:8765/ok; then echo; ok=1; break; fi
             sleep 2
           done
-          curl -sf -X POST http://127.0.0.1:8765/runs/wait -H 'content-type: application/json' \
-            -d '{"assistant_id":"agent","input":{"messages":[{"role":"user","content":"hola"}]}}' | head -c 400
-          echo
-          kill %1 || true
-          if ! curl -s -o /dev/null http://127.0.0.1:8765/ok; then echo "parado"; fi
+          if [ "$ok" = 1 ]; then
+            curl -sf -m 60 -X POST http://127.0.0.1:8765/runs/wait -H 'content-type: application/json' \
+              -d '{"assistant_id":"agent","input":{"messages":[{"role":"user","content":"hola"}]}}' | head -c 400 || ok=0
+            echo
+          fi
+          # Parar el servidor y sus hijos (core-server) para que el paso termine.
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            taskkill //F //T //IM lgchat-server.exe || true
+            taskkill //F //T //IM core-server.exe || true
+          else
+            pkill -f lgchat-server || true
+            pkill -f core-server || true
+          fi
+          tail -n 40 "$RUNNER_TEMP/server.log"
+          [ "$ok" = 1 ]
 
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
