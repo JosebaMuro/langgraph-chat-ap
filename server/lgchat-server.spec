@@ -1,7 +1,9 @@
 # -*- mode: python ; coding: utf-8 -*-
 # PyInstaller: empaqueta el servidor LangGraph (lgchat) en una carpeta autónoma.
 # Uso:  pyinstaller --noconfirm lgchat-server.spec
+import os
 import pathlib
+os.environ.setdefault("LANGGRAPH_RUNTIME_EDITION", "inmem")  # necesario para recoger langgraph_api.api
 import langgraph_api
 from PyInstaller.utils.hooks import collect_all, collect_submodules, copy_metadata
 

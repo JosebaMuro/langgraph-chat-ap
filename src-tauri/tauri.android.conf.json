@@ -6,7 +6,7 @@
     ]
   },
   "bundle": {
-    "resources": {},
+    "resources": null,
     "android": { "minSdkVersion": 24 }
   }
 }

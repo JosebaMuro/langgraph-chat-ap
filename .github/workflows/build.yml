@@ -135,6 +135,7 @@ jobs:
 
       - name: Generar proyecto Android
         run: |
+          mkdir -p server/dist/lgchat-server   # el APK no lleva servidor
           pnpm tauri android init --ci
           python3 scripts/patch-android.py src-tauri/gen/android
 
