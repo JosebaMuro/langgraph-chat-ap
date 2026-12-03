@@ -140,6 +140,15 @@ La primera vez que arranca, la app crea el archivo de configuración `config.jso
   "base_url": "https://openrouter.ai/api/v1", "api_key": "sk-or-..." }
 ```
 
+**FreeLLMAPI** (<https://github.com/tashfeenahmed/freellmapi>; enruta a muchos proveedores gratuitos desde una única API compatible con OpenAI). Arráncalo, añade tus claves de proveedores en <http://localhost:3001> y copia la clave unificada de la página **Keys**:
+
+```json
+{ "provider": "openai", "model": "auto",
+  "base_url": "http://localhost:3001/v1", "api_key": "freellmapi-tu-clave-unificada" }
+```
+
+En `model` puedes poner `auto`, `auto:fast`, `auto:smart` o el identificador de un modelo concreto. Si FreeLLMAPI está en otro equipo, cambia `localhost` por su IP.
+
 Basta con escribir los campos que cambian: los que falten toman su valor por defecto.
 
 # 5. Uso
