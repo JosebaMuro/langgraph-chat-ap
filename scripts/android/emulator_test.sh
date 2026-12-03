@@ -33,7 +33,13 @@ adb shell dumpsys deviceidle whitelist +$PKG || true
 adb shell am start -W -n $PKG/.MainActivity || fail "no abre la app"
 
 wait_ok 150 || fail "el agente no arranca en el móvil"
-curl -sf -m 5 -X POST http://127.0.0.1:13001/api/auth/desktop-session >/dev/null || fail "FreeLLMAPI no responde"
+fl_ok=""
+for i in $(seq 1 90); do  # FreeLLMAPI tarda más que el agente en arrancar
+  forward
+  if curl -sf -m 5 -X POST http://127.0.0.1:13001/api/auth/desktop-session >/dev/null; then fl_ok=1; echo "FreeLLMAPI listo tras ~$((i*2)) s"; break; fi
+  sleep 2
+done
+[ -n "$fl_ok" ] || fail "FreeLLMAPI no responde"
 curl -sf -m 5 http://127.0.0.1:13001/ >/dev/null || fail "el panel de FreeLLMAPI no responde"
 echo "FreeLLMAPI OK"
 
