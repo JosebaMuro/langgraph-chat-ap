@@ -114,7 +114,7 @@ Detalles de la receta PyInstaller:
 
 - `collect_all` de `langgraph_api`, `langgraph_runtime_inmem`, `langgraph_api_core_bin` (incluye el ejecutable nativo `core-server`), `langgraph_license`, `langgraph`, `langchain_ollama`, `langchain_openai` y `tiktoken`.
 - `openapi.json`: `langgraph_api/validation.py` lo lee de `<site-packages>/openapi.json`, un nivel por encima del paquete. Se copia a la raíz del bundle. Sin él, el servidor congelado falla al arrancar.
-- `lgchat/*.py` se copia como datos, porque el servidor carga el grafo por ruta (`.../graph.py:graph`).
+- El grafo se registra como módulo (`lgchat.graph:graph`), no como ruta de archivo: en Windows la letra de unidad (`C:`) rompe el formato `archivo:variable`.
 - El aviso `MCP endpoint disabled` en el registro es normal: no se incluye el SDK de MCP.
 
 ## 4.3 Interfaz y escritorio

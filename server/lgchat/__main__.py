@@ -27,7 +27,8 @@ def main() -> None:
         host=cfg["host"],
         port=cfg["port"],
         reload=False,
-        graphs={"agent": f"{graph_file}:graph"},
+        # Ruta de módulo (no de archivo): "C:\\...\\graph.py:graph" rompe en Windows por la letra de unidad.
+        graphs={"agent": "lgchat.graph:graph"},
         open_browser=False,
         http={"cors": {"allow_origins": ["*"], "allow_methods": ["*"], "allow_headers": ["*"]}},
         server_level="WARNING",
