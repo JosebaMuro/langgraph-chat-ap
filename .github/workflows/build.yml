@@ -101,9 +101,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      # El runner ya trae el Android SDK en $ANDROID_HOME; solo se añade el NDK.
       - name: NDK
-        run: sdkmanager "ndk;27.2.12479018"
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.2.12479018" > /dev/null
+          ls "$ANDROID_HOME/ndk"
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
