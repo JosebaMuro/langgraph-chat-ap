@@ -1,0 +1,12 @@
+{
+  "identifier": "com.josebamuro.langgraphchat",
+  "app": {
+    "windows": [
+      { "title": "LangGraph Chat", "url": "index.html" }
+    ]
+  },
+  "bundle": {
+    "resources": {},
+    "android": { "minSdkVersion": 24 }
+  }
+}

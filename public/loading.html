@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LangGraph Chat</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f7f6f2; --fg:#1c3c3c; --muted:#5b6b6b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111716; --fg:#e8efe9; --muted:#9fb1ad; } }
+  body { margin:0; height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--fg);
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .box { text-align:center; max-width:460px; padding:24px; }
+  .spin { width:42px; height:42px; margin:0 auto 18px; border-radius:50%;
+          border:4px solid rgba(127,127,127,.3); border-top-color:var(--fg);
+          animation: s 1s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  p { color:var(--muted); line-height:1.5; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="spin" id="spin"></div>
+  <h2 id="t">Arrancando el agente…</h2>
+  <p id="m">La primera vez puede tardar hasta un minuto.</p>
+</div>
+<script>
+  const port = new URLSearchParams(location.search).get("port") || "2024";
+  const api = "http://127.0.0.1:" + port;
+  const started = Date.now();
+  async function check() {
+    try {
+      const r = await fetch(api + "/ok", { cache: "no-store" });
+      if (r.ok) {
+        location.replace("index.html?apiUrl=" + encodeURIComponent(api) + "&assistantId=agent");
+        return;
+      }
+    } catch (e) { /* aún no está listo */ }
+    if (Date.now() - started > 180000) {
+      document.getElementById("spin").style.display = "none";
+      document.getElementById("t").textContent = "El agente no ha arrancado";
+      document.getElementById("m").textContent =
+        "Revisa el archivo servidor.log en la carpeta de registros de la app (ver el manual de usuario) y vuelve a abrir LangGraph Chat.";
+      return;
+    }
+    setTimeout(check, 700);
+  }
+  check();
+</script>
+</body>
+</html>

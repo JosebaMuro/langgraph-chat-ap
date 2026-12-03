@@ -1,0 +1,9 @@
+langgraph==1.2.25
+langgraph-api==0.19.3
+langgraph-api-core-bin==0.19.3
+langgraph-runtime-inmem==0.39.0
+langchain-core==1.9.0
+langchain-ollama==1.2.0
+langchain-openai==1.8.6
+platformdirs>=4
+pyinstaller==6.22.3
