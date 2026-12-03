@@ -5,7 +5,10 @@
 //! muestra `loading.html` hasta que responde `/ok` y entonces abre el chat.
 //! Al cerrar la app se termina el servidor.
 //!
-//! Android: la app es solo la interfaz; se conecta por red al servidor de un PC.
+//! Android: la interfaz abre `loading.html?movil=1`, que espera al agente que
+//! corre dentro del móvil (servicio `LgChatService`, en `android-extra/`, con
+//! Node.js, FreeLLMAPI y el agente LangGraph.js). También puede conectarse por
+//! red al servidor de un PC.
 
 #[cfg(desktop)]
 mod desktop;

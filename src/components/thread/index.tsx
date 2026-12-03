@@ -22,6 +22,7 @@ import {
   SquarePen,
   XIcon,
   Plus,
+  KeyRound,
 } from "lucide-react";
 import { useQueryState, parseAsBoolean } from "nuqs";
 import { StickToBottom, useStickToBottomContext } from "use-stick-to-bottom";
@@ -30,7 +31,6 @@ import { toast } from "sonner";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { Label } from "../ui/label";
 import { Switch } from "../ui/switch";
-import { GitHubSVG } from "../icons/github";
 import {
   Tooltip,
   TooltipContent,
@@ -87,24 +87,31 @@ function ScrollToBottom(props: { className?: string }) {
   );
 }
 
+// LangGraph Chat (Android): acceso al panel de FreeLLMAPI integrado, donde se
+// añaden las claves de los proveedores (OpenRouter, Groq, Gemini...). Se abre
+// en la misma ventana; el botón Atrás de Android vuelve al chat.
+const FREELLMAPI_PANEL = "http://127.0.0.1:3001/";
+
 function OpenGitHubRepo() {
+  const [isAndroid, setIsAndroid] = useState(false);
+  useEffect(() => {
+    setIsAndroid(/Android/i.test(navigator.userAgent));
+  }, []);
+  if (!isAndroid) return null;
   return (
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
           <a
-            href="https://github.com/langchain-ai/agent-chat-ui"
-            target="_blank"
+            href={FREELLMAPI_PANEL}
             className="flex items-center justify-center"
+            aria-label="Proveedores de IA (FreeLLMAPI)"
           >
-            <GitHubSVG
-              width="24"
-              height="24"
-            />
+            <KeyRound className="size-6" />
           </a>
         </TooltipTrigger>
         <TooltipContent side="left">
-          <p>Open GitHub repo</p>
+          <p>Proveedores de IA (FreeLLMAPI)</p>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

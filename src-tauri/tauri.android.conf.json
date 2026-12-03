@@ -2,7 +2,7 @@
   "identifier": "com.josebamuro.langgraphchat",
   "app": {
     "windows": [
-      { "title": "LangGraph Chat", "url": "index.html" }
+      { "title": "LangGraph Chat", "url": "loading.html?port=2024&movil=1" }
     ]
   },
   "bundle": {

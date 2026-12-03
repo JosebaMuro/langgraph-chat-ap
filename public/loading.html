@@ -15,6 +15,7 @@
           animation: s 1s linear infinite; }
   @keyframes s { to { transform: rotate(360deg); } }
   p { color:var(--muted); line-height:1.5; }
+  a.alt { display:none; margin-top:14px; color:var(--fg); }
 </style>
 </head>
 <body>
@@ -22,11 +23,25 @@
   <div class="spin" id="spin"></div>
   <h2 id="t">Arrancando el agente…</h2>
   <p id="m">La primera vez puede tardar hasta un minuto.</p>
+  <a class="alt" id="pc" href="#">Usar el agente de mi PC en su lugar</a>
 </div>
 <script>
-  const port = new URLSearchParams(location.search).get("port") || "2024";
+  const q = new URLSearchParams(location.search);
+  const port = q.get("port") || "2024";
+  const movil = q.get("movil") === "1";   // Android: agente integrado en el APK
   const api = "http://127.0.0.1:" + port;
   const started = Date.now();
+  function store(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  if (movil) {
+    // Si el usuario eligió conectarse a su PC, se va directamente a la app.
+    if (read("lgchat:modo") === "pc" && read("lgchat:apiUrl")) location.replace("index.html");
+    document.getElementById("m").textContent =
+      "Se están poniendo en marcha FreeLLMAPI y el agente dentro del móvil. La primera vez tarda algo más.";
+    const pc = document.getElementById("pc");
+    pc.style.display = "inline-block";
+    pc.onclick = (e) => { e.preventDefault(); store("lgchat:modo", "pc"); store("lgchat:apiUrl", null); location.replace("index.html"); };
+  }
   async function check() {
     try {
       const r = await fetch(api + "/ok", { cache: "no-store" });
@@ -39,7 +54,9 @@
       document.getElementById("spin").style.display = "none";
       document.getElementById("t").textContent = "El agente no ha arrancado";
       document.getElementById("m").textContent =
-        "Revisa el archivo servidor.log en la carpeta de registros de la app (ver el manual de usuario) y vuelve a abrir LangGraph Chat.";
+        movil
+          ? "Cierra la app desde Ajustes → Aplicaciones → LangGraph Chat → Forzar detención y vuelve a abrirla. Si sigue igual, usa el agente de tu PC."
+          : "Revisa el archivo servidor.log en la carpeta de registros de la app (ver el manual de usuario) y vuelve a abrir LangGraph Chat.";
       return;
     }
     setTimeout(check, 700);

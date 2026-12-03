@@ -195,6 +195,10 @@ export const StreamProvider: React.FC<{ children: ReactNode }> = ({
   const finalAuthScheme = authScheme || envAuthScheme || "";
 
   const apiKey = useMemo(() => getApiKey(finalApiUrl) || "", [finalApiUrl]);
+  const [isAndroid, setIsAndroid] = useState(false);
+  useEffect(() => {
+    setIsAndroid(/Android/i.test(navigator.userAgent));
+  }, []);
 
   // Show the form if we: don't have an API URL, or don't have an assistant ID
   if (!finalApiUrl || !finalAssistantId) {
@@ -228,6 +232,7 @@ export const StreamProvider: React.FC<{ children: ReactNode }> = ({
               setAssistantId(assistantId);
               saveValue(SAVED_API_URL_KEY, apiUrl);
               saveValue(SAVED_ASSISTANT_KEY, assistantId);
+              saveValue("lgchat:modo", "pc");
               setAuthScheme(isAgentBuilder ? AGENT_BUILDER_AUTH_SCHEME : "");
 
               form.reset();
@@ -300,7 +305,20 @@ export const StreamProvider: React.FC<{ children: ReactNode }> = ({
               </div>
             </div>
 
-            <div className="mt-2 flex justify-end">
+            <div className="mt-2 flex flex-wrap items-center justify-end gap-3">
+              {isAndroid && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={() => {
+                    saveValue("lgchat:modo", "local");
+                    window.location.href = "loading.html?port=2024&movil=1";
+                  }}
+                >
+                  Usar el agente del móvil
+                </Button>
+              )}
               <Button
                 type="submit"
                 size="lg"
